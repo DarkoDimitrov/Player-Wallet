@@ -1,0 +1,38 @@
+@baseUrl = http://localhost:5024
+@playerId = player-123
+
+### Credit (201 Created)
+POST {{baseUrl}}/api/players/{{playerId}}/transactions
+Content-Type: application/json
+
+{ "amount": 50.0, "type": "credit", "reference": "WELCOME_BONUS_001" }
+
+### Same request again (200 OK, idempotent replay, no double credit)
+POST {{baseUrl}}/api/players/{{playerId}}/transactions
+Content-Type: application/json
+
+{ "amount": 50.0, "type": "credit", "reference": "WELCOME_BONUS_001" }
+
+### Debit (201 Created)
+POST {{baseUrl}}/api/players/{{playerId}}/transactions
+Content-Type: application/json
+
+{ "amount": 20.25, "type": "debit", "reference": "BET_0001" }
+
+### Overdraft (422 Unprocessable Entity)
+POST {{baseUrl}}/api/players/{{playerId}}/transactions
+Content-Type: application/json
+
+{ "amount": 1000, "type": "debit" }
+
+### Invalid amount and type (400 Bad Request)
+POST {{baseUrl}}/api/players/{{playerId}}/transactions
+Content-Type: application/json
+
+{ "amount": -5, "type": "refund" }
+
+### Balance
+GET {{baseUrl}}/api/players/{{playerId}}/balance
+
+### History (newest first)
+GET {{baseUrl}}/api/players/{{playerId}}/transactions
